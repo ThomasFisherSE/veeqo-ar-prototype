@@ -27,6 +27,7 @@ public class QRScanner : MonoBehaviour {
         BarcodeScanner = new Scanner();
         BarcodeScanner.Camera.Play();
         
+        
         // Display the camera texture through a RawImage
         BarcodeScanner.OnReady += (sender, arg) => {
             // Set Orientation & Texture
@@ -41,6 +42,7 @@ public class QRScanner : MonoBehaviour {
 
             RestartTime = Time.realtimeSinceStartup;
         };
+        
     }
 
     /// <summary>
@@ -58,7 +60,7 @@ public class QRScanner : MonoBehaviour {
             RestartTime += Time.realtimeSinceStartup + 1f;
 
             // Feedback
-            Audio.Play();
+            //Audio.Play();
 
 #if UNITY_ANDROID || UNITY_IOS
 			Handheld.Vibrate();
@@ -79,6 +81,7 @@ public class QRScanner : MonoBehaviour {
         // Check if the Scanner need to be started or restarted
         if (RestartTime != 0 && RestartTime < Time.realtimeSinceStartup)
         {
+            Debug.Log("Start Scanner.");
             StartScanner();
             RestartTime = 0;
         }
