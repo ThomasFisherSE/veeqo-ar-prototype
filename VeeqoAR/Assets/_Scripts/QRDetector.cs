@@ -81,7 +81,7 @@ public class QRDetector : MonoBehaviour {
                 Debug.Log("Making API Request.");
                 Dictionary<string, string> headers = new Dictionary<string, string>();
                 headers.Add("Content-Type", "application/json");
-                headers.Add("x-api-key", API_Key);
+                headers.Add("x-api-key", "REDACTED_API_KEY");
                 ///GET by IIS hosting...
                 WWW api = new WWW(CurrentQR, null, headers);
                 StartCoroutine(WaitForWWW(api));
