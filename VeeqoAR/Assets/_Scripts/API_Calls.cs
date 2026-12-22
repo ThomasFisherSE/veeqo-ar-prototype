@@ -50,15 +50,25 @@ namespace API
         static public string BASE_URL = "https://api.veeqo.com/";
         static public string PRODUCTS_URL = "products/";
 
-        private static string API_Key = "REDACTED_API_KEY"; //System.IO.File.ReadAllText(@"C:\Users\Thomas Fisher\Documents\GitHub\API Keys\API-KEY.txt");
-        /*
-        public static void Main()
-        {
-            String plumbusId = "12583394";
-            Product product = getProductById(plumbusId);
-            Console.WriteLine(product.Title);
+        // The key lives in Assets/Resources/veeqo-api-key.txt, which is git-ignored.
+        private const string API_KEY_RESOURCE = "veeqo-api-key";
+        private static string apiKey;
 
-        }*/
+        /// <summary>
+        /// The Veeqo API key, or an empty string if no key file has been added.
+        /// </summary>
+        public static string ApiKey
+        {
+            get
+            {
+                if (apiKey == null)
+                {
+                    TextAsset keyFile = Resources.Load<TextAsset>(API_KEY_RESOURCE);
+                    apiKey = keyFile != null ? keyFile.text.Trim() : "";
+                }
+                return apiKey;
+            }
+        }
 
         /// <summary>
         /// Makes a get request to the veeqo API for a product
@@ -67,13 +77,11 @@ namespace API
         /// <param name="URL">URL of the product.</param>
         public static Product getProductByURL(string URL)
         {
-            //Fetch API Key
-            Debug.Log("API_KEY = " + API_Key);
             //Create get request and attatch API Key
             HttpWebRequest GETRequest = (HttpWebRequest)WebRequest.Create(URL);
             GETRequest.Method = "GET";
             GETRequest.Accept = "application/json";
-            GETRequest.Headers.Add("x-api-key", API_Key);
+            GETRequest.Headers.Add("x-api-key", ApiKey);
 
             //Console.WriteLine("Sending GET Request");
             //Get response and convert into a string
@@ -111,13 +119,11 @@ namespace API
         {
             //Create URL
             string URL = BASE_URL + PRODUCTS_URL + productId;
-            //Fetch API Key **** EDIT THE FILE PATH ****
-
             //Create get request and attatch API Key
             HttpWebRequest GETRequest = (HttpWebRequest)WebRequest.Create(URL);
             GETRequest.Method = "GET";
             GETRequest.Accept = "application/json";
-            GETRequest.Headers.Add("x-api-key", API_Key);
+            GETRequest.Headers.Add("x-api-key", ApiKey);
 
             //Console.WriteLine("Sending GET Request");
             //Get response and convert into a string

@@ -74,10 +74,6 @@ public class QRDetector : MonoBehaviour {
             var result = barcodeReader.Decode(tex.GetPixels32(), W, H);
             if (result != null)
             {
-                //Fetch API Key
-                string API_Key = "REDACTED_API_KEY";//System.IO.File.ReadAllText(@"C:\Users\Thomas Fisher\Documents\GitHub\API Keys\API-KEY.txt");
-                Debug.Log("API_KEY = " + API_Key);
-
                 if (!CurrentQR.Equals(result.Text))
                 {
                     CurrentQR = result.Text;
@@ -85,10 +81,25 @@ public class QRDetector : MonoBehaviour {
 
                     //Product p = API_Calls.getProductByURL(CurrentQR);
 
+                    // Only ever send the API key to Veeqo, not to any URL found in a QR code.
+                    if (!CurrentQR.StartsWith(API_Calls.BASE_URL, StringComparison.Ordinal))
+                    {
+                        arText.text = "Invalid QR code";
+                        Debug.Log("Invalid QR Code.");
+                        yield break;
+                    }
+
+                    if (API_Calls.ApiKey.Length == 0)
+                    {
+                        arText.text = "Missing API key";
+                        Debug.LogError(LogTag + "No API key found. See the README for setup.");
+                        yield break;
+                    }
+
                     Debug.Log("Making API Request.");
                     Dictionary<string, string> headers = new Dictionary<string, string>();
                     headers.Add("Content-Type", "application/json");
-                    headers.Add("x-api-key", API_Key);
+                    headers.Add("x-api-key", API_Calls.ApiKey);
                     ///GET by IIS hosting...
                     WWW api = new WWW(CurrentQR, null, headers);
                     StartCoroutine(WaitForWWW(api));
